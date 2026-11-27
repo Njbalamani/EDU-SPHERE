@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Recommendations | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Personalised learning</p><h1>Recommended for you</h1><p class="muted">Generated from your real progress, exam topic mastery and assignment feedback.</p>
+    <form method="post" action="{% url 'recommendations-refresh' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Refresh</button></form>
+  </div>
+  <div class="recommend-grid">
+    {% for item in recommendations %}
+      <article class="glass recommend-card" data-animate>
+        <span class="chip chip-{{ item.kind }}">{{ item.get_kind_display }}</span>
+        <h3>{{ item.title }}</h3><p class="muted">{{ item.description }}</p>
+        <p class="reason"><strong>Why:</strong> {{ item.reason }}</p>
+        <div class="recommend-foot">
+          {% if item.resource_url %}<a href="{{ item.resource_url }}" class="text-link">Open →</a>{% else %}<a href="{% url 'ai-assistant' %}" class="text-link">Ask AI tutor →</a>{% endif %}
+          <form method="post" action="{% url 'recommendation-update' pk=item.pk %}">{% csrf_token %}<input type="hidden" name="action" value="dismiss"><button class="btn btn-ghost btn-xs" type="submit">Dismiss</button></form>
+        </div>
+      </article>
+    {% empty %}<div class="glass empty-state"><h3>No recommendations yet</h3><p class="muted">Complete a lesson or examination to unlock personalised guidance.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

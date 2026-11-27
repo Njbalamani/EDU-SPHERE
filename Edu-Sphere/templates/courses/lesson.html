@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} | EduSphere{% endblock %}
+{% block content %}
+<div class="lesson-layout container">
+  <div class="lesson-main">
+    <nav class="breadcrumbs"><a href="{% url 'course-detail' slug=course.slug %}">{{ course.title }}</a><span>/</span><span>{{ lesson.title }}</span></nav>
+    <div class="glass video-shell">
+      {% if lesson.video_file and video_token %}
+        <video id="lessonVideo" controls preload="metadata" data-lesson-id="{{ lesson.id }}" data-duration="{{ lesson.duration_minutes }}" data-position="{% if progress %}{{ progress.last_position }}{% else %}0{% endif %}" src="{% url 'protected-video' token=video_token %}"></video>
+      {% elif lesson.embed_url %}
+        <iframe src="{{ lesson.embed_url }}" title="{{ lesson.title }}" allowfullscreen loading="lazy"></iframe>
+      {% else %}
+        <div class="video-placeholder"><span>▶</span><p class="muted">Video access requires enrollment.</p></div>
+      {% endif %}
+    </div>
+    <div class="glass panel lesson-content">
+      <div class="panel-head"><h1>{{ lesson.title }}</h1>{% if progress and progress.completed %}<span class="status status-active">Completed</span>{% endif %}</div>
+      <p class="muted">{{ lesson.content|linebreaks }}</p>
+      <div class="lesson-actions">
+        {% if user.role == 'student' %}
+          <button id="completeLesson" class="btn btn-gold" type="button" data-lesson-id="{{ lesson.id }}">Mark as complete</button>
+          <span class="muted small" id="progressMessage">Progress saves automatically as you watch.</span>
+        {% elif can_manage %}
+          <a href="{% url 'lesson-edit' slug=course.slug lesson_id=lesson.id %}" class="btn btn-ghost">Edit lesson</a>
+          <form method="post" action="{% url 'attachment-upload' lesson_id=lesson.id %}" enctype="multipart/form-data" class="inline-form">
+            {% csrf_token %}<input type="text" name="title" class="form-control" placeholder="Document title" required>
+            <input type="file" name="file" class="form-control" required>
+            <button class="btn btn-ghost btn-sm" type="submit">Attach</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <aside class="lesson-side glass panel">
+    <h2>Materials</h2>
+    {% for item in attachments %}
+      <a class="list-row" href="{% url 'protected-attachment' token=item.token %}" target="_blank" rel="noopener"><span class="list-icon">▤</span><span class="list-main"><strong>{{ item.title }}</strong><small class="muted">Secure document link</small></span><span class="list-meta">↗</span></a>
+    {% empty %}<p class="muted small">No attachments for this lesson.</p>{% endfor %}
+    <h3 class="subhead">Course navigation</h3>
+    {% for module in course.modules.all %}
+      <p class="side-module">{{ module.title }}</p>
+      {% for item in module.lessons.all %}
+        <a href="{{ item.get_absolute_url }}" class="side-lesson {% if item.id == lesson.id %}active{% endif %}">{{ item.title }}</a>
+      {% endfor %}
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

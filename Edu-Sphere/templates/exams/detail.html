@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} | EduSphere{% endblock %}
+{% block content %}
+<section class="section container narrow">
+  <nav class="breadcrumbs"><a href="{% url 'quiz-list' %}">Examinations</a><span>/</span><span>{{ quiz.title }}</span></nav>
+  <div class="glass panel exam-detail">
+    <p class="eyebrow"><span class="eyebrow-line"></span> {{ quiz.course.title }}</p>
+    <h1>{{ quiz.title }}</h1><p class="muted">{{ quiz.description }}</p>
+    <div class="exam-facts"><div><strong>{{ quiz.question_count }}</strong><span>Questions</span></div><div><strong>{{ quiz.duration_minutes }}</strong><span>Minutes</span></div><div><strong>{{ quiz.passing_score }}%</strong><span>To pass</span></div><div><strong>{{ quiz.total_points }}</strong><span>Points</span></div></div>
+    {% if user.role == 'student' %}
+      {% if attempts_left > 0 %}
+        <form method="post" action="{% url 'quiz-start' pk=quiz.pk %}">{% csrf_token %}<button class="btn btn-gold btn-block" type="submit">Start examination</button></form>
+      {% else %}<div class="flash flash-warning">You have used all {{ quiz.max_attempts }} attempts.</div>{% endif %}
+      <p class="muted small">{{ attempts_used }} attempt(s) used · {{ attempts_left }} remaining</p>
+    {% elif manageable %}
+      <a href="{% url 'quiz-edit' pk=quiz.pk %}" class="btn btn-ghost">Edit examination</a>
+    {% endif %}
+  </div>
+  {% if results %}
+    <div class="glass panel">
+      <h2>Your results</h2>
+      {% for result in results %}
+        <a class="list-row" href="{% url 'exam-result' result_id=result.pk %}"><span class="list-icon">◈</span><span class="list-main"><strong>{{ result.percentage }}%</strong><small class="muted">{{ result.score }}/{{ result.max_score }} · {{ result.evaluated_at|date:"d M Y H:i" }}</small></span><span class="status status-{% if result.passed %}active{% else %}warning{% endif %}">{% if result.passed %}Passed{% else %}Retry{% endif %}</span></a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

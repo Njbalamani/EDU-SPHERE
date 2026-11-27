@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Verify a certificate | EduSphere{% endblock %}
+{% block content %}
+<section class="section container narrow">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Trust &amp; verification</p><h1>Verify a certificate</h1><p class="muted">Enter the unique certificate ID to confirm authenticity.</p></div>
+  <form method="post" class="glass panel verify-form">{% csrf_token %}
+    <label class="field-label" for="certificate_id">Certificate ID</label>
+    <input id="certificate_id" name="certificate_id" class="form-control" value="{{ code|default:'' }}" placeholder="ES-2026-XXXXXXXXXX" required>
+    <button class="btn btn-gold" type="submit">Verify</button>
+  </form>
+  {% if result %}
+    <div class="glass panel verify-result {% if result.valid %}valid{% else %}invalid{% endif %}" data-animate>
+      {% if result.valid %}
+        <h2>✓ Certificate is valid</h2>
+        <div class="verify-details"><p><span>Awarded to</span><strong>{{ result.certificate.student.full_name }}</strong></p><p><span>Course</span><strong>{{ result.certificate.course.title }}</strong></p><p><span>Certificate ID</span><strong>{{ result.certificate.certificate_id }}</strong></p><p><span>Issued</span><strong>{{ result.certificate.issued_at|date:"d M Y" }}</strong></p></div>
+        {% if limited %}<p class="muted small"><a href="{% url 'certificate-download' certificate_id=result.certificate.certificate_id %}" class="text-link">Signed in? Download the PDF →</a></p>{% endif %}
+      {% else %}
+        <h2>Verification failed</h2><p class="muted">{{ result.reason }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

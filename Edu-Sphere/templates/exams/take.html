@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Examination in progress | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="exam-timer glass"><span>Time remaining</span><strong id="examTimer" data-seconds="{{ seconds_remaining }}">{{ seconds_remaining }}s</strong></div>
+  <form method="post" id="examForm" class="exam-form">
+    {% csrf_token %}
+    {% for question in questions %}
+      <article class="glass panel exam-question" data-animate>
+        <div class="question-head"><span class="question-num">Q{{ forloop.counter }}</span><span class="chip">{{ question.topic }}</span><span class="muted small">{{ question.points }} pt{% if question.points != 1 %}s{% endif %}</span></div>
+        <h3>{{ question.text }}</h3>
+        <div class="options-grid">
+          {% for option in question.options %}
+            <label class="option"><input type="radio" name="answer_{{ question.pk }}" value="{% cycle 'A' 'B' 'C' 'D' 'E' 'F' %}"><span class="option-label">{% cycle 'A' 'B' 'C' 'D' 'E' 'F' %}</span><span>{{ option }}</span></label>
+          {% endfor %}
+        </div>
+      </article>
+    {% empty %}<div class="glass empty-state"><p class="muted">This examination has no questions.</p></div>{% endfor %}
+    <button class="btn btn-gold btn-block" type="submit">Submit examination</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/exam.js" defer></script>{% endblock %}

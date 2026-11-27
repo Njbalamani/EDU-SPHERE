@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign in | EduSphere{% endblock %}
+{% block content %}
+<section class="auth-section container">
+  <div class="auth-shell glass">
+    <div class="auth-visual">
+      <p class="eyebrow"><span class="eyebrow-line"></span> Welcome back</p>
+      <h2>Continue your<br><em>learning orbit.</em></h2>
+      <p class="muted">Your courses, progress and AI recommendations are waiting.</p>
+      <div class="auth-ornament"><div class="orbit orbit-one"></div><div class="orbit-core"><span class="core-label">E</span></div></div>
+    </div>
+    <div class="auth-form">
+      <h1>Sign in</h1>
+      <p class="muted">Use your EduSphere email and password.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <button type="submit" class="btn btn-gold btn-block">Sign in</button>
+      </form>
+      <p class="auth-switch muted">New here? <a href="{% url 'register' %}">Create an account</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

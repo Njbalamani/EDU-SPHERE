@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b18">
+  <meta name="description" content="EduSphere - an intelligent learning management platform for students, teachers and institutions.">
+  <title>{% block title %}EduSphere{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="ambient-aura" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" aria-label="EduSphere home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none"><path d="M22 4 40 22 22 40 4 22 22 4Z" stroke="currentColor" stroke-width="1.6"/><circle cx="22" cy="22" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M22 10v7m0 10v7M10 22h7m10 0h7" stroke="currentColor" stroke-width="1.2"/></svg>
+        </span>
+        <span class="brand-text">Edu<span>Sphere</span></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a href="{% url 'course-list' %}" class="nav-link">Explore</a>
+        {% if user.is_authenticated %}
+          {% if user.role == 'student' %}
+            <a href="{% url 'student-dashboard' %}" class="nav-link">My learning</a>
+            <a href="{% url 'recommendations' %}" class="nav-link">For you</a>
+          {% elif user.role == 'teacher' %}
+            <a href="{% url 'teacher-dashboard' %}" class="nav-link">Teaching</a>
+            <a href="{% url 'course-create' %}" class="nav-link">Create course</a>
+          {% else %}
+            <a href="{% url 'admin-dashboard' %}" class="nav-link">Control center</a>
+            <a href="{% url 'user-management' %}" class="nav-link">People</a>
+          {% endif %}
+          <a href="{% url 'assignment-list' %}" class="nav-link">Assignments</a>
+          <a href="{% url 'quiz-list' %}" class="nav-link">Exams</a>
+          <a href="{% url 'ai-assistant' %}" class="nav-link">AI tutor</a>
+          <a href="{% url 'certificate-verify' %}" class="nav-link">Verify</a>
+          <a href="{% url 'notification-list' %}" class="nav-link icon-link" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <span class="badge-dot" id="unreadBadge" hidden>0</span>
+          </a>
+          <div class="nav-user">
+            <a href="{% url 'profile' %}" class="avatar-chip" title="Your profile">{{ user.first_name|default:user.email|slice:":1"|upper }}</a>
+            <a href="{% url 'logout' %}" class="nav-link small">Sign out</a>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="nav-link">Sign in</a>
+          <a href="{% url 'register' %}" class="btn btn-gold btn-sm">Join EduSphere</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    {% if messages %}
+      <div class="message-stack container">
+        {% for message in messages %}
+          <div class="flash flash-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">Edu<span>Sphere</span></div>
+        <p class="muted">Intelligent learning, thoughtfully engineered.</p>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <a href="{% url 'course-list' %}">Courses</a>
+        <a href="{% url 'quiz-list' %}">Examinations</a>
+        <a href="{% url 'ai-assistant' %}">AI tutor</a>
+      </div>
+      <div>
+        <h4>Trust</h4>
+        <a href="{% url 'certificate-verify' %}">Verify certificate</a>
+        <a href="/health/">System status</a>
+        <a href="/api/">API</a>
+      </div>
+      <div>
+        <h4>Built for</h4>
+        <p class="muted">Students · Educators · Institutions</p>
+        <p class="muted small">© 2026 EduSphere. MIT licensed.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/static/js/main.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

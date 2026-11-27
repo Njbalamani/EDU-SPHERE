@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Forbidden | EduSphere{% endblock %}
+{% block content %}
+<section class="section container narrow"><div class="glass empty-state"><h1>403 — Access denied</h1><p class="muted">Your role does not permit access to this area.</p><a href="{% url 'dashboard' %}" class="btn btn-gold">Back to dashboard</a></div></section>
+{% endblock %}

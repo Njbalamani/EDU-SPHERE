@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Exam history | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Assessment record</p><h1>Examination history</h1><p class="muted">Every evaluated attempt, scored automatically.</p></div>
+  <div class="glass panel table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Examination</th><th>Date</th><th>Score</th><th>Outcome</th><th></th></tr></thead>
+      <tbody>
+        {% for result in results %}
+          <tr><td><strong>{{ result.quiz.title }}</strong><br><span class="muted small">{{ result.quiz.course.title }}</span></td><td>{{ result.evaluated_at|date:"d M Y H:i" }}</td><td>{{ result.score }}/{{ result.max_score }} ({{ result.percentage }}%)</td><td>{% if result.passed %}<span class="status status-active">Passed</span>{% else %}<span class="status status-warning">Retry</span>{% endif %}</td><td><a href="{% url 'exam-result' result_id=result.pk %}" class="btn btn-ghost btn-xs">Review</a></td></tr>
+        {% empty %}<tr><td colspan="5" class="muted">No examinations completed yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

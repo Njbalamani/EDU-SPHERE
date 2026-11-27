@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Profile | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Account</p><h1>Your profile</h1><p class="muted">Keep your details current so your learning record stays accurate.</p></div>
+  <div class="profile-grid">
+    <div class="glass panel">
+      <h2>Personal details</h2>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in user_form %}
+          <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        {% endfor %}
+        {% if profile_form %}
+          <h3 class="subhead">{{ user.role|title }} profile</h3>
+          {% for field in profile_form %}
+            <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+            {% if field.help_text %}<p class="field-hint">{{ field.help_text }}</p>{% endif %}
+            {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          {% endfor %}
+        {% endif %}
+        <button class="btn btn-gold" type="submit">Save changes</button>
+      </form>
+    </div>
+    <div class="glass panel">
+      <h2>Change password</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="change_password" value="1">
+        {% for field in password_form %}
+          <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        {% endfor %}
+        <button class="btn btn-ghost" type="submit">Update password</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

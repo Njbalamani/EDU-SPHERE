@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}People | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Administration</p><h1>People &amp; roles</h1><p class="muted">Role changes are written to the audit log.</p></div>
+  <div class="glass panel table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Member</th><th>Role</th><th>Status</th><th>Joined</th><th>Update</th></tr></thead>
+      <tbody>
+        {% for member in users %}
+          <tr>
+            <td><strong>{{ member.full_name }}</strong><br><span class="muted small">{{ member.email }}</span></td>
+            <td><span class="chip chip-role">{{ member.get_role_display }}</span></td>
+            <td>{% if member.is_active %}<span class="status status-active">Active</span>{% else %}<span class="status">Inactive</span>{% endif %}</td>
+            <td class="muted small">{{ member.date_joined|date:"d M Y" }}</td>
+            <td>
+              <form method="post" class="inline-form">{% csrf_token %}
+                <input type="hidden" name="user_id" value="{{ member.pk }}">
+                <select name="role" class="form-control form-control-sm" aria-label="Role for {{ member.email }}">
+                  {% for value, label in member.ROLE_CHOICES %}<option value="{{ value }}" {% if member.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-ghost btn-xs" type="submit">Save</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

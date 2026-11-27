@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}AI learning assistant | EduSphere{% endblock %}
+{% block head %}
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js" defer></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" defer></script>
+  <script src="/static/js/assistant-react.js" defer></script>
+{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Intelligent tutor</p><h1>Your AI learning assistant</h1><p class="muted">Ask for explanations, practice questions, revision topics or a learning path. Answers are grounded in your activity.</p></div>
+  <div class="ai-layout">
+    <div class="glass panel ai-chat-panel">
+      <div id="ai-root" data-endpoint="{% url 'ai-ask' %}"></div>
+      <noscript><p class="muted">Enable JavaScript to use the interactive AI chat.</p></noscript>
+    </div>
+    <aside class="glass panel ai-side">
+      <h2>What can I ask?</h2>
+      <ul class="ai-suggestions">
+        <li>“Explain calculus with an example”</li>
+        <li>“Generate practice questions on Python”</li>
+        <li>“Recommend a course for me”</li>
+        <li>“What should I revise?”</li>
+        <li>“What is my next learning step?”</li>
+      </ul>
+      <h3 class="subhead">Context</h3>
+      <p class="muted small">Recommendations use your lesson completion, graded submissions and scored examination topics. {% if external_ai_enabled %}An external AI provider is configured for richer explanations.{% else %}The built-in tutoring engine is active.{% endif %}</p>
+      {% if user.role == 'student' %}<a href="{% url 'recommendations' %}" class="btn btn-ghost btn-block">View my recommendations</a>{% endif %}
+      {% if history %}
+        <h3 class="subhead">Recent conversations</h3>
+        {% for item in history %}<div class="history-row"><span class="chip chip-{{ item.intent }}">{{ item.get_intent_display }}</span><p class="muted small">{{ item.prompt|truncatechars:70 }}</p></div>{% endfor %}
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

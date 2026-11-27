@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Lesson editor | EduSphere{% endblock %}
+{% block content %}
+<section class="section container narrow">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Course studio</p><h1>{{ lesson.title|default:"Add a lesson" }}</h1><p class="muted">{{ course.title }}</p></div>
+  <form method="post" enctype="multipart/form-data" class="glass panel editor-form">
+    {% csrf_token %}
+    {% for field in form %}
+      <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% if field.help_text %}<p class="field-hint">{{ field.help_text }}</p>{% endif %}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    <button class="btn btn-gold" type="submit">Save lesson</button>
+  </form>
+</section>
+{% endblock %}

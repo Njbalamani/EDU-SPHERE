@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Examinations | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Assessment</p><h1>Examinations</h1><p class="muted">Timed objective assessments with instant, transparent results.</p>
+    <div class="head-actions"><a href="{% url 'exam-history' %}" class="btn btn-ghost">My history</a>{% if user.role == 'teacher' or user.role == 'admin' %}<a href="{% url 'quiz-create' %}" class="btn btn-gold">New examination</a>{% endif %}</div>
+  </div>
+  <div class="course-grid">
+    {% for quiz in quizzes %}
+      <article class="glass exam-card" data-animate>
+        <p class="course-category">{{ quiz.course.title }}</p><h3><a href="{{ quiz.get_absolute_url }}">{{ quiz.title }}</a></h3>
+        <p class="muted clamp-2">{{ quiz.description }}</p>
+        <div class="course-meta"><span>{{ quiz.question_count }} questions</span><span>{{ quiz.duration_minutes }} min</span><span>Pass {{ quiz.passing_score }}%</span></div>
+        <a href="{{ quiz.get_absolute_url }}" class="btn btn-ghost btn-sm">Open examination</a>
+      </article>
+    {% empty %}<div class="glass empty-state"><h3>No examinations available</h3><p class="muted">Enroll in a course or create an examination to see it here.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

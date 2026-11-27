@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}EduSphere | Learn beyond limits{% endblock %}
+{% block head %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow" data-animate><span class="eyebrow-line"></span> The intelligent learning sphere</p>
+      <h1 class="hero-title" data-animate>Learn beyond <em>limits.</em></h1>
+      <p class="hero-subtitle" data-animate>One refined platform for courses, exams, assignments and AI-guided growth — designed for students, educators and institutions.</p>
+      <div class="hero-actions" data-animate>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="btn btn-gold">Open your dashboard <span aria-hidden="true">→</span></a>
+        {% else %}
+          <a href="{% url 'register' %}" class="btn btn-gold">Start learning free <span aria-hidden="true">→</span></a>
+        {% endif %}
+        <a href="{% url 'course-list' %}" class="btn btn-ghost">Browse courses</a>
+      </div>
+      <div class="hero-stats" data-animate>
+        <div><strong data-counter="{{ stats.courses }}">0</strong><span>Published courses</span></div>
+        <div><strong data-counter="{{ stats.learners }}">0</strong><span>Active learners</span></div>
+        <div><strong data-counter="{{ stats.mentors }}">0</strong><span>Expert mentors</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" data-animate>
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="orbit-core">
+        <span class="core-label">AI</span>
+        <span class="core-ring"></span>
+      </div>
+      <div class="float-chip chip-one">Analytics <span>↗</span></div>
+      <div class="float-chip chip-two">Adaptive paths <span>✦</span></div>
+      <div class="float-chip chip-three">Verified certificates <span>◆</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-head" data-animate>
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span> Featured learning</p>
+      <h2>Curated for curious minds</h2>
+    </div>
+    <a href="{% url 'course-list' %}" class="text-link">All courses →</a>
+  </div>
+  <div class="course-grid">
+    {% for course in courses %}
+      <article class="course-card glass" data-animate>
+        <div class="course-card-media">
+          {% if course.thumbnail %}<img src="{{ course.thumbnail.url }}" alt="{{ course.title }} thumbnail" loading="lazy">
+          {% else %}<div class="media-fallback"><span>{{ course.category|slice:":1" }}</span></div>{% endif %}
+          <span class="chip">{{ course.get_level_display }}</span>
+        </div>
+        <div class="course-card-body">
+          <p class="course-category">{{ course.category }}</p>
+          <h3><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></h3>
+          <p class="muted clamp-2">{{ course.description }}</p>
+          <div class="course-meta">
+            <span>{{ course.lesson_count }} lessons</span>
+            <span>{{ course.enrolled_count }} learners</span>
+          </div>
+          <div class="course-card-foot">
+            <span class="instructor">{{ course.instructor.full_name|default:"EduSphere faculty" }}</span>
+            <a href="{{ course.get_absolute_url }}" class="round-arrow" aria-label="Open course">→</a>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="glass empty-state"><h3>Courses are being prepared</h3><p class="muted">New learning pathways will appear here soon.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section container">
+  <div class="feature-grid">
+    <article class="feature glass" data-animate><span class="feature-index">01</span><h3>Learn in motion</h3><p class="muted">Video lessons, structured modules and saved progress let you resume exactly where you stopped.</p></article>
+    <article class="feature glass" data-animate><span class="feature-index">02</span><h3>Prove your knowledge</h3><p class="muted">Timed exams, objective scoring and assignment feedback built around real performance data.</p></article>
+    <article class="feature glass" data-animate><span class="feature-index">03</span><h3>Grow with AI</h3><p class="muted">Personalised revision topics, practice questions and learning paths generated from your results.</p></article>
+  </div>
+</section>
+
+<section class="cta-panel container" data-animate>
+  <div><p class="eyebrow"><span class="eyebrow-line"></span> Your next chapter</p><h2>Turn curiosity into capability.</h2><p class="muted">Join a learning environment built for focus, depth and measurable progress.</p></div>
+  <a href="{% url 'register' %}" class="btn btn-gold">Create your account</a>
+</section>
+{% endblock %}

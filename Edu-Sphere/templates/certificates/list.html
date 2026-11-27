@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My certificates | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Achievements</p><h1>Your certificates</h1><p class="muted">Awarded automatically when every lesson in a course is complete.</p></div>
+  <div class="course-grid">
+    {% for certificate in certificates %}
+      <article class="glass certificate-card" data-animate>
+        <div class="certificate-seal">✦</div>
+        <p class="course-category">{{ certificate.course.title }}</p>
+        <h3>{{ certificate.certificate_id }}</h3>
+        <p class="muted small">Issued {{ certificate.issued_at|date:"d M Y" }}</p>
+        <div class="certificate-actions"><a href="{% url 'certificate-view' certificate_id=certificate.certificate_id %}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">View</a><a href="{% url 'certificate-download' certificate_id=certificate.certificate_id %}" class="btn btn-gold btn-sm">Download PDF</a></div>
+      </article>
+    {% empty %}<div class="glass empty-state"><h3>No certificates yet</h3><p class="muted">Finish all lessons in a course to earn your first certificate.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

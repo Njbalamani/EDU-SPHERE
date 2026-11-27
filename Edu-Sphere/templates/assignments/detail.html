@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }} | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <nav class="breadcrumbs"><a href="{% url 'assignment-list' %}">Assignments</a><span>/</span><span>{{ assignment.title }}</span></nav>
+  <div class="detail-grid">
+    <div class="glass panel">
+      <p class="eyebrow"><span class="eyebrow-line"></span> {{ assignment.course.title }}</p>
+      <h1>{{ assignment.title }}</h1>
+      <div class="detail-meta"><span>Due {{ assignment.due_date|date:"d M Y, H:i" }}</span><span>{{ assignment.max_points }} points</span><span>{% if assignment.is_past_due %}Closed{% else %}Open{% endif %}</span></div>
+      <h3 class="subhead">Brief</h3><p class="muted">{{ assignment.description|linebreaks }}</p>
+      <h3 class="subhead">Instructions</h3><p class="muted">{{ assignment.instructions|linebreaks }}</p>
+      {% if assignment.attachment %}
+        <p><a href="{{ assignment.attachment.url }}" class="text-link">Download task sheet ↗</a></p>
+      {% endif %}
+      {% if manageable %}<a href="{% url 'assignment-edit' pk=assignment.pk %}" class="btn btn-ghost btn-sm">Edit assignment</a>{% endif %}
+    </div>
+    <div class="glass panel">
+      {% if manageable %}
+        <h2>Student submissions</h2>
+        {% for item in submissions %}
+          <div class="submission-row">
+            <div><strong>{{ item.student.full_name }}</strong><p class="muted small">{{ item.submitted_at|date:"d M Y, H:i" }} · <span class="status status-{{ item.status }}">{{ item.get_status_display }}</span></p></div>
+            {% if item.file %}<a href="{{ item.file.url }}" class="text-link">File ↗</a>{% endif %}
+          </div>
+          <form method="post" action="{% url 'submission-grade' pk=item.pk %}" class="grade-form">
+            {% csrf_token %}
+            <input type="number" name="grade" step="0.01" min="0" max="{{ assignment.max_points }}" value="{{ item.grade|default:'' }}" class="form-control" placeholder="Grade" required>
+            <input type="text" name="feedback" class="form-control" value="{{ item.feedback }}" placeholder="Feedback">
+            <button class="btn btn-gold btn-xs" type="submit">Save grade</button>
+          </form>
+        {% empty %}<p class="muted">No submissions yet.</p>{% endfor %}
+      {% else %}
+        <h2>Your submission</h2>
+        {% if submission %}
+          <div class="submission-state"><span class="status status-{{ submission.status }}">{{ submission.get_status_display }}</span>{% if submission.grade %}<strong>{{ submission.grade }}/{{ assignment.max_points }}</strong>{% endif %}</div>
+          {% if submission.feedback %}<div class="feedback-box"><h4>Teacher feedback</h4><p>{{ submission.feedback|linebreaks }}</p></div>{% endif %}
+          {% if submission.file %}<p><a href="{{ submission.file.url }}" class="text-link">Your uploaded file ↗</a></p>{% endif %}
+        {% endif %}
+        {% if can_submit %}
+          <form method="post" enctype="multipart/form-data" action="{% url 'assignment-submit' pk=assignment.pk %}" class="editor-form">
+            {% csrf_token %}
+            {% for field in submission_form %}
+              <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+              {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            {% endfor %}
+            <p class="field-hint">Allowed: {% for ext in assignment.allowed_extensions %}{{ ext }} {% endfor %} · max {{ assignment.max_file_size_mb }} MB</p>
+            <button class="btn btn-gold btn-block" type="submit">Submit work</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

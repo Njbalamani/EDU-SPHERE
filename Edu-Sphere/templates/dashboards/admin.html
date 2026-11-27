@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Control center | EduSphere{% endblock %}
+{% block content %}
+<section class="dashboard container">
+  <div class="dashboard-head">
+    <div><p class="eyebrow"><span class="eyebrow-line"></span> Administration</p><h1>Platform control center</h1><p class="muted">Live counts drawn from the production database.</p></div>
+    <div class="head-actions"><a href="{% url 'admin:index' %}" class="btn btn-ghost">Django admin</a><a href="/api/" class="btn btn-gold">API explorer</a></div>
+  </div>
+  <div class="stat-grid">
+    <article class="stat-card glass"><span class="stat-icon">◎</span><p>Enrollments</p><h2>{{ analytics.enrollments }}</h2><span class="stat-foot">{{ analytics.active_enrollments }} active</span></article>
+    <article class="stat-card glass"><span class="stat-icon">◇</span><p>Submissions pending</p><h2>{{ analytics.submissions_pending }}</h2><span class="stat-foot">Awaiting teacher feedback</span></article>
+    <article class="stat-card glass"><span class="stat-icon">✦</span><p>Certificates issued</p><h2>{{ analytics.certificates }}</h2><span class="stat-foot">Globally verifiable</span></article>
+    <article class="stat-card glass"><span class="stat-icon">△</span><p>Exams today</p><h2>{{ analytics.exams_today }}</h2><span class="stat-foot">{{ analytics.notifications_sent }} notifications</span></article>
+  </div>
+  <div class="dashboard-grid">
+    <article class="glass panel chart-panel">
+      <div class="panel-head"><h2>Community composition</h2><span class="muted small">By role</span></div>
+      <canvas id="rolesChart" height="110"></canvas>
+      {{ analytics.users_by_role|json_script:"roles-data" }}
+    </article>
+    <article class="glass panel chart-panel">
+      <div class="panel-head"><h2>Course lifecycle</h2><span class="muted small">By status</span></div>
+      <canvas id="coursesChart" height="110"></canvas>
+      {{ analytics.courses_by_status|json_script:"courses-data" }}
+    </article>
+  </div>
+  <div class="dashboard-grid">
+    <article class="glass panel">
+      <div class="panel-head"><h2>Recent audit trail</h2><span class="muted small">Immutable activity record</span></div>
+      {% for entry in analytics.recent_audit %}
+        <div class="audit-row"><span class="chip chip-audit">{{ entry.action }}</span><div><strong>{{ entry.summary }}</strong><p class="muted small">{{ entry.actor.email|default:"System" }} · {{ entry.created_at|date:"d M Y H:i" }}</p></div></div>
+      {% empty %}<p class="muted">No audit entries yet.</p>{% endfor %}
+    </article>
+    <article class="glass panel">
+      <div class="panel-head"><h2>Quick actions</h2></div>
+      <div class="quick-grid">
+        <a href="{% url 'user-management' %}" class="quick-tile"><span>◉</span>Manage roles</a>
+        <a href="{% url 'course-create' %}" class="quick-tile"><span>▣</span>Create course</a>
+        <a href="{% url 'quiz-create' %}" class="quick-tile"><span>◈</span>Create exam</a>
+        <a href="{% url 'certificate-verify' %}" class="quick-tile"><span>✦</span>Verify certificate</a>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

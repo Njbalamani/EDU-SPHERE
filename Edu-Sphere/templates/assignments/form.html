@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Assignment editor | EduSphere{% endblock %}
+{% block content %}
+<section class="section container narrow">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Assessment studio</p><h1>{{ assignment.title|default:"New assignment" }}</h1></div>
+  <form method="post" enctype="multipart/form-data" class="glass panel editor-form">
+    {% csrf_token %}
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="form-field"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% if field.help_text %}<p class="field-hint">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+      {% endfor %}
+    </div>
+    <button class="btn btn-gold" type="submit">Save assignment</button>
+  </form>
+</section>
+{% endblock %}

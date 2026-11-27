@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}My learning | EduSphere{% endblock %}
+{% block content %}
+<section class="dashboard container">
+  <div class="dashboard-head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span> Student workspace</p>
+      <h1>Good to see you, {{ user.first_name|default:user.email }}.</h1>
+      <p class="muted">Here is your progress across courses, assignments and examinations.</p>
+    </div>
+    <div class="head-actions">
+      <a href="{% url 'course-list' %}" class="btn btn-ghost">Explore courses</a>
+      <a href="{% url 'ai-assistant' %}" class="btn btn-gold">Ask AI tutor ✦</a>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <article class="stat-card glass" data-animate><span class="stat-icon">◎</span><p>Overall completion</p><h2>{{ analytics.overall_completion }}<small>%</small></h2><span class="stat-foot">{{ analytics.completed_lessons }} of {{ analytics.total_lessons }} lessons</span></article>
+    <article class="stat-card glass" data-animate><span class="stat-icon">◇</span><p>Assignment average</p><h2>{{ analytics.assignments.average }}<small>%</small></h2><span class="stat-foot">{{ analytics.assignments.graded }} graded · {{ analytics.assignments.pending }} pending</span></article>
+    <article class="stat-card glass" data-animate><span class="stat-icon">△</span><p>Exam average</p><h2>{{ analytics.exams.average }}<small>%</small></h2><span class="stat-foot">Best {{ analytics.exams.best }}% · {{ analytics.exams.passed }} passed</span></article>
+    <article class="stat-card glass" data-animate><span class="stat-icon">✦</span><p>Learning streak</p><h2>{{ analytics.streak_days }}<small>d</small></h2><span class="stat-foot">{{ analytics.recommendations }} active recommendations</span></article>
+  </div>
+
+  <div class="dashboard-grid">
+    <article class="glass panel chart-panel" data-animate>
+      <div class="panel-head"><h2>Activity over time</h2><span class="muted small">Lessons · submissions · exams</span></div>
+      <canvas id="weeklyChart" height="110"></canvas>
+      {{ analytics.weekly_activity|json_script:"weekly-data" }}
+    </article>
+    <article class="glass panel chart-panel" data-animate>
+      <div class="panel-head"><h2>Topic mastery</h2><a href="{% url 'recommendations' %}" class="text-link">Review plan →</a></div>
+      <canvas id="masteryChart" height="110"></canvas>
+      {{ analytics.topic_mastery|json_script:"mastery-data" }}
+    </article>
+  </div>
+
+  <div class="dashboard-grid">
+    <article class="glass panel" data-animate>
+      <div class="panel-head"><h2>Course progress</h2><a href="{% url 'course-list' %}" class="text-link">Browse →</a></div>
+      {% for item in analytics.course_progress %}
+        <div class="progress-row">
+          <div class="progress-row-head"><a href="{% url 'course-detail' slug=item.slug %}">{{ item.course }}</a><span>{{ item.percent }}%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:{{ item.percent }}%"></div></div>
+          <p class="muted small">{{ item.completed }}/{{ item.total }} lessons complete</p>
+        </div>
+      {% empty %}
+        <div class="mini-empty"><p class="muted">You have no active courses. Explore the catalog to begin.</p></div>
+      {% endfor %}
+    </article>
+    <article class="glass panel" data-animate>
+      <div class="panel-head"><h2>Upcoming assignments</h2><a href="{% url 'assignment-list' %}" class="text-link">All →</a></div>
+      {% for item in upcoming %}
+        <a class="list-row" href="{{ item.get_absolute_url }}">
+          <span class="list-icon">▤</span>
+          <span class="list-main"><strong>{{ item.title }}</strong><small class="muted">{{ item.course.title }}</small></span>
+          <span class="list-meta">{{ item.due_date|date:"d M, H:i" }}</span>
+        </a>
+      {% empty %}
+        <div class="mini-empty"><p class="muted">No pending assignments. You are up to date.</p></div>
+      {% endfor %}
+      <h3 class="subhead">Examinations</h3>
+      {% for quiz in quizzes %}
+        <a class="list-row" href="{{ quiz.get_absolute_url }}"><span class="list-icon">◈</span><span class="list-main"><strong>{{ quiz.title }}</strong><small class="muted">{{ quiz.course.title }} · {{ quiz.duration_minutes }} min</small></span><span class="list-meta">→</span></a>
+      {% empty %}<p class="muted small">No examinations available yet.</p>{% endfor %}
+    </article>
+  </div>
+
+  <div class="dashboard-grid">
+    <article class="glass panel" data-animate>
+      <div class="panel-head"><h2>AI recommendations</h2><a href="{% url 'recommendations' %}" class="text-link">View all →</a></div>
+      {% for item in recommendations %}
+        <div class="recommend-row"><span class="chip chip-{{ item.kind }}">{{ item.get_kind_display }}</span><div><strong>{{ item.title }}</strong><p class="muted small">{{ item.description|truncatechars:110 }}</p></div></div>
+      {% empty %}<p class="muted">No recommendations yet — complete a lesson or exam to generate them.</p>{% endfor %}
+    </article>
+    <article class="glass panel" data-animate>
+      <div class="panel-head"><h2>Learning gaps</h2><span class="muted small">From scored work</span></div>
+      {% for gap in analytics.learning_gaps %}
+        <div class="gap-row"><span>{{ gap.topic }}</span><span class="gap-bar"><i style="width:{{ gap.score }}%"></i></span><strong>{{ gap.score }}%</strong></div>
+      {% empty %}<p class="muted">Complete an examination to reveal personalised learning gaps.</p>{% endfor %}
+      <div class="panel-foot"><a href="{% url 'certificate-verify' %}" class="text-link">Certificates earned: {{ analytics.certificates }} →</a></div>
+    </article>
+  </div>
+</section>
+{% endblock %}

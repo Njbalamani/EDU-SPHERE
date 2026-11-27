@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Examination result | EduSphere{% endblock %}
+{% block content %}
+<section class="section container narrow">
+  <div class="result-hero glass" data-animate>
+    <p class="eyebrow"><span class="eyebrow-line"></span> {{ result.quiz.title }}</p>
+    <div class="result-ring" style="--score:{{ result.percentage }}"><div><strong>{{ result.percentage }}%</strong><span>Score</span></div></div>
+    <h1>{% if result.passed %}Examination passed{% else %}Keep going — you can improve{% endif %}</h1>
+    <p class="muted">{{ result.score }} of {{ result.max_score }} points · passing mark {{ result.quiz.passing_score }}%</p>
+    <div class="result-facts"><span>{{ result.correct_count }} correct</span><span>{{ result.wrong_count }} incorrect</span><span>{{ result.unanswered_count }} unanswered</span></div>
+    <a href="{% url 'quiz-detail' pk=result.quiz_id %}" class="btn btn-ghost">Back to examination</a>
+  </div>
+  <div class="glass panel">
+    <h2>Question review</h2>
+    {% for item in details %}
+      <div class="review-row">
+        <div class="review-head"><span class="question-num">Q{{ forloop.counter }}</span><strong>{{ item.question }}</strong><span class="status status-{% if item.correct %}active{% else %}warning{% endif %}">{% if item.correct %}Correct{% else %}Review{% endif %}</span></div>
+        <p class="muted small">Your answer: {{ item.answer|default:"No answer" }}{% if item.correct_option %} · Correct: {{ item.correct_option }}{% endif %} · {{ item.earned }}/{{ item.points }} points</p>
+        {% if item.explanation %}<p class="muted small">{{ item.explanation }}</p>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

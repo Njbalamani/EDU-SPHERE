@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load edusphere_tags %}
+{% block title %}{{ course.title }} | EduSphere{% endblock %}
+{% block content %}
+<section class="course-hero">
+  <div class="container course-hero-grid">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span> {{ course.category }} · {{ course.get_level_display }}</p>
+      <h1>{{ course.title }}</h1>
+      <p class="course-lead">{{ course.description }}</p>
+      <div class="course-facts"><span>{{ course.lesson_count }} lessons</span><span>{{ course.duration_hours }} hours</span><span>{{ course.enrolled_count }} learners</span><span>{{ course.language }}</span></div>
+    </div>
+    <div class="glass course-action-card">
+      {% if course.thumbnail %}<img class="course-hero-thumb" src="{{ course.thumbnail.url }}" alt="{{ course.title }}">{% endif %}
+      {% if user.role == 'student' %}
+        {% if enrollment %}
+          <div class="enrolled-state"><span class="status status-active">Enrolled</span><strong>{{ enrollment.progress_percent }}% complete</strong></div>
+          <a href="{% url 'course-list' %}" class="btn btn-ghost btn-block">Continue learning</a>
+        {% else %}
+          <form method="post" action="{% url 'course-enroll' slug=course.slug %}">{% csrf_token %}<button class="btn btn-gold btn-block" type="submit">Enroll in this course</button></form>
+        {% endif %}
+      {% elif can_manage %}
+        <a href="{% url 'course-edit' slug=course.slug %}" class="btn btn-ghost btn-block">Edit course</a>
+        <a href="{% url 'lesson-create' slug=course.slug %}" class="btn btn-ghost btn-block">Add lesson</a>
+        <form method="post" action="{% url 'course-publish' slug=course.slug %}">{% csrf_token %}<button class="btn btn-gold btn-block" type="submit">{% if course.is_published %}Unpublish{% else %}Publish course{% endif %}</button></form>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-gold btn-block">Sign in to enroll</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-head"><div><p class="eyebrow"><span class="eyebrow-line"></span> Curriculum</p><h2>Course modules</h2></div></div>
+  <div class="module-list">
+    {% for module in modules %}
+      <article class="glass module-card" data-animate>
+        <div class="module-head"><span class="module-num">{{ forloop.counter|stringformat:"02d" }}</span><div><h3>{{ module.title }}</h3><p class="muted">{{ module.description }}</p></div></div>
+        <div class="lesson-list">
+          {% for lesson in module.lessons.all %}
+            <a class="lesson-row" href="{{ lesson.get_absolute_url }}">
+              <span class="lesson-play">{% with record=progress|get_item:lesson.id %}{% if record and record.completed %}✓{% else %}▶{% endif %}{% endwith %}</span>
+              <span class="lesson-title">{{ lesson.title }}</span>
+              <span class="muted small">{{ lesson.duration_minutes }} min</span>
+              {% if lesson.is_preview %}<span class="chip">Preview</span>{% endif %}
+            </a>
+          {% empty %}<p class="muted small">Lessons are being prepared for this module.</p>{% endfor %}
+        </div>
+      </article>
+    {% empty %}<div class="glass empty-state"><p class="muted">No modules added yet.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

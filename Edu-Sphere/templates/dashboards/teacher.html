@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Teaching | EduSphere{% endblock %}
+{% block content %}
+<section class="dashboard container">
+  <div class="dashboard-head">
+    <div><p class="eyebrow"><span class="eyebrow-line"></span> Faculty workspace</p><h1>Your teaching overview</h1><p class="muted">Courses, submissions and examination outcomes in one place.</p></div>
+    <div class="head-actions"><a href="{% url 'course-create' %}" class="btn btn-gold">New course</a><a href="{% url 'assignment-create' %}" class="btn btn-ghost">New assignment</a><a href="{% url 'quiz-create' %}" class="btn btn-ghost">New exam</a></div>
+  </div>
+  <div class="stat-grid">
+    <article class="stat-card glass"><span class="stat-icon">▣</span><p>Courses</p><h2>{{ analytics.course_count }}</h2><span class="stat-foot">{{ analytics.published_courses }} published</span></article>
+    <article class="stat-card glass"><span class="stat-icon">◉</span><p>Learners</p><h2>{{ analytics.student_count }}</h2><span class="stat-foot">Active enrollments</span></article>
+    <article class="stat-card glass"><span class="stat-icon">◇</span><p>Awaiting grading</p><h2>{{ analytics.pending_grading }}</h2><span class="stat-foot">{{ analytics.graded_count }} graded</span></article>
+    <article class="stat-card glass"><span class="stat-icon">△</span><p>Exam pass rate</p><h2>{{ analytics.exam_pass_rate }}<small>%</small></h2><span class="stat-foot">{{ analytics.exam_attempts }} attempts</span></article>
+  </div>
+  <div class="dashboard-grid">
+    <article class="glass panel">
+      <div class="panel-head"><h2>Course portfolio</h2><a href="{% url 'course-list' %}" class="text-link">View all →</a></div>
+      {% for course in analytics.courses %}
+        <a class="list-row" href="{% url 'course-detail' slug=course.slug %}"><span class="list-icon">◆</span><span class="list-main"><strong>{{ course.title }}</strong><small class="muted">{{ course.students }} learners · {{ course.lessons }} lessons</small></span><span class="chip">{{ course.status }}</span></a>
+      {% empty %}<p class="muted">Create your first course to get started.</p>{% endfor %}
+    </article>
+    <article class="glass panel">
+      <div class="panel-head"><h2>Recent submissions</h2><a href="{% url 'assignment-list' %}" class="text-link">All assignments →</a></div>
+      {% for submission in analytics.recent_submissions %}
+        <a class="list-row" href="{% url 'assignment-detail' pk=submission.assignment_id %}"><span class="list-icon">▤</span><span class="list-main"><strong>{{ submission.student.full_name }}</strong><small class="muted">{{ submission.assignment.title }}</small></span><span class="status status-{{ submission.status }}">{{ submission.get_status_display }}</span></a>
+      {% empty %}<p class="muted">No submissions have arrived yet.</p>{% endfor %}
+      <h3 class="subhead">Examinations</h3>
+      {% for quiz in quizzes %}<a class="list-row" href="{{ quiz.get_absolute_url }}"><span class="list-icon">◈</span><span class="list-main"><strong>{{ quiz.title }}</strong><small class="muted">{{ quiz.question_count }} questions · {{ quiz.duration_minutes }} min</small></span><span class="list-meta">→</span></a>{% empty %}<p class="muted small">No examinations created yet.</p>{% endfor %}
+    </article>
+  </div>
+  <article class="glass panel">
+    <div class="panel-head"><h2>Engagement by course</h2><span class="muted small">{{ analytics.average_grade }} average grade</span></div>
+    <canvas id="engagementChart" height="90"></canvas>
+    {{ analytics.progress_distribution|json_script:"engagement-data" }}
+  </article>
+</section>
+{% endblock %}

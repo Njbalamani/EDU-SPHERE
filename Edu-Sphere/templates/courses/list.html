@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Explore courses | EduSphere{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="page-head"><p class="eyebrow"><span class="eyebrow-line"></span> Course catalog</p><h1>Find your next subject</h1><p class="muted">Structured learning paths taught by EduSphere faculty.</p></div>
+  <form method="get" class="filter-bar glass">
+    <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search courses...">
+    <select name="category" class="form-control" aria-label="Category">
+      <option value="">All categories</option>
+      {% for cat in categories %}<option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}
+    </select>
+    <select name="level" class="form-control" aria-label="Level">
+      <option value="">All levels</option>
+      <option value="beginner" {% if request.GET.level == 'beginner' %}selected{% endif %}>Beginner</option>
+      <option value="intermediate" {% if request.GET.level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+      <option value="advanced" {% if request.GET.level == 'advanced' %}selected{% endif %}>Advanced</option>
+    </select>
+    <button class="btn btn-gold" type="submit">Filter</button>
+  </form>
+  <div class="course-grid">
+    {% for course in courses %}
+      <article class="course-card glass" data-animate>
+        <div class="course-card-media">
+          {% if course.thumbnail %}<img src="{{ course.thumbnail.url }}" alt="{{ course.title }} thumbnail" loading="lazy">{% else %}<div class="media-fallback"><span>{{ course.category|slice:":1" }}</span></div>{% endif %}
+          <span class="chip">{{ course.get_level_display }}</span>
+        </div>
+        <div class="course-card-body">
+          <p class="course-category">{{ course.category }}</p>
+          <h3><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></h3>
+          <p class="muted clamp-2">{{ course.description }}</p>
+          <div class="course-meta"><span>{{ course.lesson_count }} lessons</span><span>{{ course.duration_hours }} hours</span></div>
+          <div class="course-card-foot"><span class="instructor">{{ course.instructor.full_name|default:"EduSphere faculty" }}</span><a href="{{ course.get_absolute_url }}" class="round-arrow" aria-label="Open course">→</a></div>
+        </div>
+      </article>
+    {% empty %}<div class="glass empty-state"><h3>No courses found</h3><p class="muted">Try a different search or filter.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
